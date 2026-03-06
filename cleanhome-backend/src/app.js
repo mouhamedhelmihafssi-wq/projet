@@ -23,6 +23,12 @@ const candidatureRoutes = require('./routes/candidature.routes');
 app.use('/api/candidatures', candidatureRoutes);
 const evaluationRoutes = require('./routes/evaluation.routes');
 app.use('/api/evaluations', evaluationRoutes);
+const userRoutes = require('./routes/user.routes');
+app.use('/api/users', userRoutes);
+const notificationRoutes = require('./routes/notification.routes');
+app.use('/api/notifications', notificationRoutes);
+const paiementRoutes = require('./routes/paiement.routes');
+app.use('/api/paiements', paiementRoutes);
 
 // Route de test
 app.get('/', (req, res) => {

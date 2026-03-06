@@ -116,12 +116,12 @@ exports.registerNettoyeur = async (req, res) => {
     // Insérer le nettoyeur
     const [result] = await db.query(
       'INSERT INTO nettoyeurs (nom, prenom, email, telephone, mot_de_passe, ville, region, adresse, specialites, experience_annees, description_profil, statut) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [nom, prenom, email, telephone, hashedPassword, ville, region, adresse || null, specialitesJSON, experience_annees || 0, description_profil || null, 'en_attente']
+      [nom, prenom, email, telephone, hashedPassword, ville, region, adresse || null, specialitesJSON, experience_annees || 0, description_profil || null, 'actif']
     );
 
     res.status(201).json({
       success: true,
-      message: 'Inscription réussie. Votre compte est en attente de validation par un administrateur.',
+      message: 'Inscription réussie.',
       data: {
         user: {
           id: result.insertId,
@@ -253,16 +253,18 @@ exports.register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const { ville, region, adresse } = req.body;
+
     let result;
     if (type === 'client') {
       [result] = await db.query(
-        'INSERT INTO clients (nom, prenom, email, telephone, mot_de_passe) VALUES (?, ?, ?, ?, ?)',
-        [nom, prenom, email, telephone, hashedPassword]
+        'INSERT INTO clients (nom, prenom, email, telephone, mot_de_passe, ville, region, adresse) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [nom, prenom, email, telephone, hashedPassword, ville || null, region || null, adresse || null]
       );
     } else {
       [result] = await db.query(
-        'INSERT INTO nettoyeurs (nom, prenom, email, telephone, mot_de_passe, statut) VALUES (?, ?, ?, ?, ?, ?)',
-        [nom, prenom, email, telephone, hashedPassword, 'en_attente']
+        'INSERT INTO nettoyeurs (nom, prenom, email, telephone, mot_de_passe, ville, region, adresse, statut) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [nom, prenom, email, telephone, hashedPassword, ville || null, region || null, adresse || null, 'actif']
       );
     }
 
@@ -280,6 +282,8 @@ exports.register = async (req, res) => {
         prenom,
         email,
         telephone,
+        ville: ville || null,
+        region: region || null,
         type,
         role: type
       },
@@ -290,6 +294,8 @@ exports.register = async (req, res) => {
           prenom,
           email,
           telephone,
+          ville: ville || null,
+          region: region || null,
           type,
           role: type
         },
@@ -338,10 +344,20 @@ exports.updateProfile = async (req, res) => {
       }
     }
 
-    await db.query(
-      `UPDATE ${table} SET nom = ?, prenom = ?, email = ?, telephone = ? WHERE id = ?`,
-      [nom, prenom, email, telephone, id]
-    );
+    if (type === 'nettoyeur') {
+      const { ville, region, adresse, latitude, longitude, specialites, experience_annees, description_profil } = req.body;
+      const specialitesJSON = specialites ? JSON.stringify(specialites) : null;
+      await db.query(
+        `UPDATE ${table} SET nom = ?, prenom = ?, email = ?, telephone = ?, ville = ?, region = ?, adresse = ?, latitude = ?, longitude = ?, specialites = ?, experience_annees = ?, description_profil = ? WHERE id = ?`,
+        [nom, prenom, email, telephone, ville || null, region || null, adresse || null, latitude || null, longitude || null, specialitesJSON, experience_annees || 0, description_profil || null, id]
+      );
+    } else {
+      const { ville, region, adresse, latitude, longitude } = req.body;
+      await db.query(
+        `UPDATE ${table} SET nom = ?, prenom = ?, email = ?, telephone = ?, ville = ?, region = ?, adresse = ?, latitude = ?, longitude = ? WHERE id = ?`,
+        [nom, prenom, email, telephone, ville || null, region || null, adresse || null, latitude || null, longitude || null, id]
+      );
+    }
 
     const [users] = await db.query(
       `SELECT * FROM ${table} WHERE id = ?`,

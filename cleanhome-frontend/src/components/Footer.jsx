@@ -1,49 +1,45 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const Footer = () => {
+  const { t } = useTranslation();
+
   return (
     <footer className="bg-gray-900 text-gray-300 mt-auto">
       <div className="container mx-auto px-4 py-12">
         <div className="grid md:grid-cols-4 gap-8">
-          {/* Brand */}
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-lg">C</span>
-              </div>
-              <span className="text-xl font-bold text-white">Clean<span className="text-blue-400">Home</span></span>
+            <div className="mb-4">
+              <img src="/logo.png" alt="Tandhifa" className="h-16 brightness-0 invert" />
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
-              La plateforme de confiance qui connecte les clients avec des professionnels du nettoyage qualifiés.
+              {t('footer.description')}
             </p>
           </div>
 
-          {/* Navigation */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Navigation</h4>
+            <h4 className="font-semibold text-white mb-4">{t('footer.quick_links')}</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/" className="text-gray-400 hover:text-white transition-colors">Accueil</Link></li>
-              <li><Link to="/login" className="text-gray-400 hover:text-white transition-colors">Connexion</Link></li>
-              <li><Link to="/register" className="text-gray-400 hover:text-white transition-colors">Inscription</Link></li>
+              <li><Link to="/" className="text-gray-400 hover:text-white transition-colors">{t('nav.home')}</Link></li>
+              <li><Link to="/login" className="text-gray-400 hover:text-white transition-colors">{t('nav.login')}</Link></li>
+              <li><Link to="/register" className="text-gray-400 hover:text-white transition-colors">{t('nav.register')}</Link></li>
             </ul>
           </div>
 
-          {/* Services */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Services</h4>
+            <h4 className="font-semibold text-white mb-4">{t('nav.services')}</h4>
             <ul className="space-y-2 text-sm">
-              <li className="text-gray-400">Nettoyage Maison</li>
-              <li className="text-gray-400">Nettoyage Voiture</li>
-              <li className="text-gray-400">Nettoyage Bureau</li>
-              <li className="text-gray-400">Entretien Jardin</li>
+              <li className="text-gray-400">{t('home.service_maison')}</li>
+              <li className="text-gray-400">{t('home.service_voiture')}</li>
+              <li className="text-gray-400">{t('home.service_bureau')}</li>
+              <li className="text-gray-400">{t('home.service_jardin')}</li>
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <h4 className="font-semibold text-white mb-4">Contact</h4>
+            <h4 className="font-semibold text-white mb-4">{t('footer.contact')}</h4>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li>contact@cleanhome.tn</li>
+              <li>contact@tandhifa.tn</li>
               <li>+216 71 234 567</li>
               <li>Tunis, Tunisie</li>
             </ul>
@@ -51,11 +47,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-gray-800 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm">&copy; 2026 CleanHome. Tous droits réservés.</p>
-          <div className="flex gap-6 text-sm">
-            <span className="text-gray-500 hover:text-gray-300 cursor-pointer transition-colors">Conditions</span>
-            <span className="text-gray-500 hover:text-gray-300 cursor-pointer transition-colors">Confidentialité</span>
-          </div>
+          <p className="text-gray-500 text-sm">&copy; 2026 Tandhifa. {t('footer.rights')}</p>
         </div>
       </div>
     </footer>
